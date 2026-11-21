@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}My reports{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="page-head-inner">
+    <p class="eyebrow">My reports</p>
+    <h1>Your diagnosis history</h1>
+    <p class="lead">Every diagnosis is saved on this computer so you can spot patterns across your fields.</p>
+  </div>
+</section>
+<section class="section">
+  {% if stats.total == 0 %}
+    <div class="empty-card"><h2>No reports yet</h2><p>Run your first diagnosis and it will appear here.</p>
+      <a class="btn btn-green" href="{{ url_for('diagnose_page') }}">Start a diagnosis</a></div>
+  {% else %}
+  <h2 class="section-title">Overview</h2>
+  <div class="stat-cards">
+    <div class="scard"><strong>{{ stats.total }}</strong><span>reports saved</span></div>
+    <div class="scard"><strong>{{ stats.by_problem[0].label if stats.by_problem else '-' }}</strong><span>most frequent top match</span></div>
+    <div class="scard"><strong>{{ stats.by_crop[0].label if stats.by_crop else '-' }}</strong><span>most checked crop</span></div>
+  </div>
+
+  <div class="chart-grid">
+    <article class="chart-card"><h3>Top matches</h3>
+      {% for r in stats.by_problem %}
+      <div class="bar-row"><span>{{ r.label }}</span><div class="bar"><i style="width: {{ (r.n / stats.by_problem[0].n * 100) | round }}%"></i></div><b>{{ r.n }}</b></div>
+      {% endfor %}</article>
+    <article class="chart-card"><h3>Crops checked</h3>
+      {% for r in stats.by_crop %}
+      <div class="bar-row"><span>{{ r.label }}</span><div class="bar alt"><i style="width: {{ (r.n / stats.by_crop[0].n * 100) | round }}%"></i></div><b>{{ r.n }}</b></div>
+      {% endfor %}</article>
+    <article class="chart-card"><h3>Urgency</h3>
+      {% set mx = stats.by_urgency | map(attribute='n') | max %}
+      {% for r in stats.by_urgency %}
+      <div class="bar-row"><span>{{ r.label | capitalize }}</span><div class="bar u-{{ r.label }}"><i style="width: {{ (r.n / mx * 100) | round }}%"></i></div><b>{{ r.n }}</b></div>
+      {% endfor %}</article>
+  </div>
+
+  <h2 class="section-title">All reports</h2>
+  <div class="table-wrap">
+    <table class="rtable">
+      <thead><tr><th>Date</th><th>Crop</th><th>Top match</th><th>Match</th><th>Urgency</th><th>Symptoms</th></tr></thead>
+      <tbody>
+        {% for r in reports %}
+        <tr><td>{{ r.created }}</td><td>{{ r.crop }}</td>
+          <td>{% if r.top_id %}<a href="{{ url_for('disease_detail', disease_id=r.top_id) }}">{{ r.top_name }}</a>{% else %}No strong match{% endif %}</td>
+          <td>{% if r.percent %}{{ r.percent }}%{% else %}-{% endif %}</td>
+          <td><span class="tag sev-{{ r.urgency }}">{{ r.urgency | capitalize }}</span></td>
+          <td>{{ r.symptoms | join(', ') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <form method="post" action="{{ url_for('history_clear') }}" id="clearForm"><button class="btn btn-ghost" type="submit">Delete all reports</button></form>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script>
+  var f = document.getElementById("clearForm");
+  if (f) f.addEventListener("submit", function (e) { if (!confirm("Delete all saved reports? This cannot be undone.")) e.preventDefault(); });
+</script>{% endblock %}

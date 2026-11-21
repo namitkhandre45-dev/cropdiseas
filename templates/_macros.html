@@ -1,0 +1,13 @@
+{% macro disease_card(d, image_for) %}
+<a class="dcard" href="{{ url_for('disease_detail', disease_id=d.id) }}"
+   data-name="{{ d.name | lower }} {{ d.summary | lower }}" data-kind="{{ d.kind }}" data-severity="{{ d.severity }}"
+   data-crops="{{ d.crops | join(' ') if d.crops else 'all' }}">
+  <img src="{{ image_for(d.id, d.visual) }}" alt="Illustration of {{ d.name }}" loading="lazy" width="400" height="260">
+  <div class="dcard-body">
+    <div class="tag-row"><span class="tag kind-{{ d.kind | replace(' ', '-') | lower }}">{{ d.kind }}</span>
+      <span class="tag sev-{{ d.severity }}">{{ d.severity | capitalize }} severity</span></div>
+    <h3>{{ d.name }}</h3>
+    <p>{{ d.summary }}</p>
+  </div>
+</a>
+{% endmacro %}

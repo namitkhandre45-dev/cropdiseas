@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "_macros.html" import disease_card %}
+{% block title %}{{ d.name }}{% endblock %}
+{% block content %}
+<section class="detail-head">
+  <div class="detail-head-inner">
+    <img class="detail-img" src="{{ image_for(d.id, d.visual) }}" alt="Illustration of {{ d.name }}" width="400" height="260">
+    <div>
+      <p class="crumbs"><a href="{{ url_for('library') }}">Disease library</a> / {{ d.kind }}</p>
+      <h1>{{ d.name }}</h1>
+      <div class="tag-row">
+        <span class="tag kind-{{ d.kind | replace(' ', '-') | lower }}">{{ d.kind }}</span>
+        <span class="tag sev-{{ d.severity }}">{{ d.severity | capitalize }} severity</span>
+      </div>
+      <p class="lead">{{ d.summary }}</p>
+      <a class="btn btn-gold" href="{{ url_for('diagnose_page') }}">Check my crop for this</a>
+    </div>
+  </div>
+</section>
+
+<div class="detail-layout">
+  <nav class="detail-nav" aria-label="On this page">
+    <ul id="detailNav">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#identify">How to identify</a></li>
+      <li><a href="#why">Why it happens</a></li>
+      <li><a href="#manage">How to manage</a></li>
+      <li><a href="#prevent">Prevention</a></li>
+      <li><a href="#related">Look-alikes</a></li>
+    </ul>
+  </nav>
+
+  <div class="detail-body">
+    <section id="overview" class="dsec">
+      <h2>Overview</h2>
+      <h3>At a glance</h3>
+      <dl class="facts">
+        <div><dt>Type</dt><dd>{{ d.kind }}</dd></div>
+        <div><dt>Crops</dt><dd>{{ crop_names | join(', ') }}</dd></div>
+        <div><dt>Likely stages</dt><dd>{{ stage_names | join(', ') }}</dd></div>
+        <div><dt>Favoured by</dt><dd>{{ weather_names | join(', ') }}{% if d.rain %}, often after rain{% endif %}</dd></div>
+      </dl>
+      <h3>What this type means</h3>
+      <p>{{ type_text }}</p>
+    </section>
+
+    <section id="identify" class="dsec">
+      <h2>How to identify it</h2>
+      <h3>Signs to look for</h3>
+      <ul class="bullets">{% for s in d.signs %}<li>{{ s }}</li>{% endfor %}</ul>
+      <h3>Matching symptoms in the checker</h3>
+      <div class="mini-grid">
+        {% for s in symptoms %}
+        <figure class="mini"><img src="{{ image_for(s.id, s.visual) }}" alt="" loading="lazy" width="400" height="260">
+          <figcaption>{{ s.label }}<span class="muted">{% if s.weight >= 4 %}Strong clue{% elif s.weight >= 3 %}Good clue{% else %}Weak clue{% endif %}</span></figcaption></figure>
+        {% endfor %}
+      </div>
+      <h3>How to tell it apart</h3>
+      <p class="callout">{{ d.tell_apart }}</p>
+    </section>
+
+    <section id="why" class="dsec">
+      <h2>Why it happens</h2>
+      <h3>Causes</h3>
+      <ul class="bullets">{% for s in d.causes %}<li>{{ s }}</li>{% endfor %}</ul>
+      <h3>How it spreads</h3>
+      <ul class="bullets">{% for s in d.spread %}<li>{{ s }}</li>{% endfor %}</ul>
+    </section>
+
+    <section id="manage" class="dsec">
+      <h2>How to manage it</h2>
+      <div class="manage-grid">
+        <article class="mcard"><h3>Cultural steps</h3><p class="muted">Field practices you can start today</p>
+          <ul class="bullets">{% for s in d.cultural %}<li>{{ s }}</li>{% endfor %}</ul></article>
+        <article class="mcard"><h3>Biological options</h3><p class="muted">Gentler support measures</p>
+          <ul class="bullets">{% for s in d.biological %}<li>{{ s }}</li>{% endfor %}</ul></article>
+        <article class="mcard"><h3>Chemical guidance</h3><p class="muted">Only with local advice</p>
+          <ul class="bullets">{% for s in d.chemical %}<li>{{ s }}</li>{% endfor %}</ul></article>
+      </div>
+      <p class="callout warn">Confirm the product, dose and waiting period with your agriculture officer or Krishi Vigyan Kendra before using any chemical. Wear protective gear and follow the label.</p>
+    </section>
+
+    <section id="prevent" class="dsec">
+      <h2>Prevention</h2>
+      <h3>Next season</h3>
+      <ul class="bullets">{% for s in d.prevention %}<li>{{ s }}</li>{% endfor %}</ul>
+    </section>
+
+    <section id="related" class="dsec">
+      <h2>Look-alikes and related problems</h2>
+      <p class="muted">These share symptoms with {{ d.name | lower }}.</p>
+      <div class="dgrid">{% for r in related %}{{ disease_card(r, image_for) }}{% endfor %}</div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/detail.js') }}"></script>{% endblock %}

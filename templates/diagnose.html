@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Diagnose your crop{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="page-head-inner">
+    <p class="eyebrow">Diagnosis</p>
+    <h1>Check your crop</h1>
+    <p class="lead">Five short steps. You can go back at any time.</p>
+  </div>
+</section>
+
+<section class="wizard" id="wizard">
+  <aside class="wiz-side" aria-label="Progress">
+    <ol class="wiz-steps" id="wizSteps">
+      <li data-step="1" class="active"><span>1</span> Crop</li>
+      <li data-step="2"><span>2</span> Growth stage</li>
+      <li data-step="3"><span>3</span> Symptoms</li>
+      <li data-step="4"><span>4</span> Field conditions</li>
+      <li data-step="5"><span>5</span> Review</li>
+    </ol>
+    <div class="summary-box" id="summaryBox">
+      <h3>Your answers</h3>
+      <dl id="summaryList"><dt>Nothing yet</dt><dd>Start with your crop.</dd></dl>
+    </div>
+  </aside>
+
+  <div class="wiz-main">
+    <p class="form-error" id="formError" role="alert" hidden></p>
+
+    <div class="panel" data-panel="1">
+      <h2>1. Which crop is it?</h2>
+      <p class="muted">Crop-specific problems get a higher ranking.</p>
+      <div class="crop-grid" role="radiogroup" aria-label="Crop">
+        {% for c in crops %}
+        <label class="pick">
+          <input type="radio" name="crop" value="{{ c.id }}" data-label="{{ c.name }}">
+          <span class="pick-body"><span class="pick-icon" aria-hidden="true">{{ c.icon }}</span><span class="pick-name">{{ c.name }}</span></span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel" data-panel="2" hidden>
+      <h2>2. What is the growth stage?</h2>
+      <p class="muted">Some problems only show up at certain stages.</p>
+      <div class="row-list" role="radiogroup" aria-label="Growth stage">
+        {% for s in stages %}
+        <label class="row-pick">
+          <input type="radio" name="stage" value="{{ s.id }}" data-label="{{ s.name }}">
+          <span class="row-body"><strong>{{ s.name }}</strong><span class="muted">{{ s.hint }}</span></span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel" data-panel="3" hidden>
+      <h2>3. What do you see?</h2>
+      <p class="muted">Select everything that matches. Compare with the pictures.</p>
+      <div class="filter-chips" id="partFilter" role="group" aria-label="Filter symptoms by plant part">
+        <button type="button" class="chip active" data-part="all">All</button>
+        {% for p in parts %}<button type="button" class="chip" data-part="{{ p.id }}">{{ p.name }}</button>{% endfor %}
+      </div>
+      <div class="symptom-grid">
+        {% for s in symptoms %}
+        <label class="symptom" data-part="{{ s.part }}">
+          <input type="checkbox" name="symptom" value="{{ s.id }}" data-label="{{ s.label }}">
+          <span class="symptom-body">
+            <img src="{{ s.image }}" alt="" loading="lazy" width="400" height="260">
+            <span class="symptom-text"><strong>{{ s.label }}</strong><span class="muted">{{ s.hint }}</span></span>
+            <span class="tick" aria-hidden="true"></span>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel" data-panel="4" hidden>
+      <h2>4. Field conditions</h2>
+      <h3 class="sub">Recent weather</h3>
+      <div class="row-list" role="radiogroup" aria-label="Recent weather">
+        {% for w in weather %}
+        <label class="row-pick"><input type="radio" name="weather" value="{{ w.id }}" data-label="{{ w.name }}">
+          <span class="row-body"><strong>{{ w.name }}</strong><span class="muted">{{ w.hint }}</span></span></label>
+        {% endfor %}
+      </div>
+      <h3 class="sub">Heavy rain in the last week?</h3>
+      <div class="toggle-row" role="radiogroup" aria-label="Recent rain">
+        <label class="pill"><input type="radio" name="rain" value="yes" data-label="Rain recently"><span>Yes</span></label>
+        <label class="pill"><input type="radio" name="rain" value="no" data-label="No recent rain" checked><span>No</span></label>
+      </div>
+      <h3 class="sub">How far has it spread?</h3>
+      <div class="row-list" role="radiogroup" aria-label="Spread">
+        {% for s in spread %}
+        <label class="row-pick"><input type="radio" name="spreading" value="{{ s.id }}" data-label="{{ s.name }}">
+          <span class="row-body"><strong>{{ s.name }}</strong><span class="muted">{{ s.hint }}</span></span></label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel" data-panel="5" hidden>
+      <h2>5. Review and run</h2>
+      <p class="muted">Check your answers on the left, then get your report.</p>
+      <div class="review-card" id="reviewCard"></div>
+    </div>
+
+    <div class="wiz-nav">
+      <button class="btn btn-ghost" type="button" id="backBtn" disabled>Back</button>
+      <button class="btn btn-green" type="button" id="nextBtn">Next</button>
+    </div>
+  </div>
+</section>
+
+<section class="results" id="results" aria-live="polite" hidden></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/diagnose.js') }}"></script>{% endblock %}

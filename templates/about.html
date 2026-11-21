@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="page-head-inner">
+    <p class="eyebrow">About</p>
+    <h1>How Crop Doctor works</h1>
+    <p class="lead">A rule-based expert system with {{ n_diseases }} diseases and pests and {{ n_symptoms }} symptoms.</p>
+  </div>
+</section>
+<section class="section narrow prose">
+  <h2>The approach</h2>
+  <h3>Rule-based matching</h3>
+  <p>Every disease stores a list of symptoms, each with a weight showing how strong a clue it is. The engine adds up the weights of the symptoms you selected and ranks the diseases.</p>
+  <h3>Context bonuses</h3>
+  <p>The score is raised when the crop is a known host, the growth stage fits, the weather suits the disease, or recent rain makes it more likely. A disease that does not affect your crop is heavily reduced.</p>
+  <h3>Urgency</h3>
+  <p>Urgency starts from the severity of the top match and rises when the problem has spread across most of the field.</p>
+
+  <h2>System design</h2>
+  <h3>Layers</h3>
+  <ul class="bullets">
+    <li><strong>Data:</strong> data.py holds symptoms, diseases, crops, stages and tips.</li>
+    <li><strong>Logic:</strong> engine.py scores and ranks matches and builds the action plan.</li>
+    <li><strong>Storage:</strong> db.py saves each report in a local SQLite file.</li>
+    <li><strong>Server:</strong> app.py serves pages and the /api/diagnose endpoint using Flask.</li>
+    <li><strong>Interface:</strong> Jinja templates, one stylesheet and small JavaScript files.</li>
+    <li><strong>Images:</strong> illustrations.py draws each illustration as SVG, or uses a real photo if you add one.</li>
+  </ul>
+  <h3>Request flow</h3>
+  <p>The browser collects your answers, posts them as JSON to /api/diagnose, the engine returns a ranked report, the report is saved, and the page draws the result.</p>
+
+  <h2>Limits</h2>
+  <h3>What to keep in mind</h3>
+  <ul class="bullets">
+    <li>This is guidance, not a diagnosis. Several problems can look alike.</li>
+    <li>Illustrations are drawings, not photographs, so real plants will differ.</li>
+    <li>The match score ranks possibilities. It is not a probability.</li>
+    <li>Confirm with a local agriculture officer before spraying anything.</li>
+  </ul>
+  <h3>Expert help</h3>
+  <p>{{ helpline_name }}: <a href="tel:{{ helpline_number | replace('-', '') }}">{{ helpline_number }}</a></p>
+</section>
+{% endblock %}

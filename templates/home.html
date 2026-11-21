@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% from "_macros.html" import disease_card %}
+{% block title %}Spot crop trouble early{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">Crop disease and pest guide</p>
+      <h1>Spot crop trouble before it spreads.</h1>
+      <p class="lead">Choose your crop, point to what you see, and get ranked likely causes with illustrations and a clear action plan.</p>
+      <div class="btn-row">
+        <a class="btn btn-gold" href="{{ url_for('diagnose_page') }}">Start a diagnosis</a>
+        <a class="btn btn-outline" href="{{ url_for('library') }}">Browse {{ stats.diseases }} problems</a>
+      </div>
+    </div>
+    <div class="hero-cards" aria-hidden="true">
+      <img class="hc hc1" src="{{ url_for('illustration', kind='rings') }}" alt="">
+      <img class="hc hc2" src="{{ url_for('illustration', kind='powder') }}" alt="">
+      <img class="hc hc3" src="{{ url_for('illustration', kind='whitefly') }}" alt="">
+    </div>
+  </div>
+</section>
+
+<section class="stat-strip" aria-label="At a glance">
+  <div><strong>{{ stats.diseases }}</strong><span>diseases and pests</span></div>
+  <div><strong>{{ stats.symptoms }}</strong><span>illustrated symptoms</span></div>
+  <div><strong>{{ stats.crops }}</strong><span>crops covered</span></div>
+  <div><strong>{{ stats.types }}</strong><span>problem types</span></div>
+</section>
+
+<section class="section">
+  <div class="month-panel">
+    <div>
+      <p class="eyebrow dark">This month in the field</p>
+      <h2>{{ month_name }}: {{ tips.title }}</h2>
+    </div>
+    <ul class="checklist">
+      {% for line in tips.lines %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">How it works</h2>
+  <p class="section-sub">Three short steps, about two minutes.</p>
+  <div class="how-grid">
+    <article class="how-card">
+      <span class="num">1</span><h3>Describe the crop</h3>
+      <ul><li>Pick the crop</li><li>Choose the growth stage</li><li>Say how widely it has spread</li></ul>
+    </article>
+    <article class="how-card">
+      <span class="num">2</span><h3>Match what you see</h3>
+      <ul><li>Browse illustrated symptoms</li><li>Filter by leaf, stem, fruit or whole plant</li><li>Add recent weather and rain</li></ul>
+    </article>
+    <article class="how-card">
+      <span class="num">3</span><h3>Get your action plan</h3>
+      <ul><li>Ranked likely causes</li><li>What to do today, this week and next season</li><li>Download or print the report</li></ul>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div><h2 class="section-title">Common problems</h2><p class="section-sub">A few you are likely to meet.</p></div>
+    <a class="link-arrow" href="{{ url_for('library') }}">See all</a>
+  </div>
+  <div class="dgrid">
+    {% for d in featured %}{{ disease_card(d, image_for) }}{% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Crops covered</h2>
+  <p class="section-sub">Each crop has its own watch list by growth stage.</p>
+  <div class="crop-cards">
+    {% for c in crops %}
+    <a class="crop-card" href="{{ url_for('crops') }}#{{ c.id }}">
+      <span class="crop-icon" aria-hidden="true">{{ c.icon }}</span>
+      <h3>{{ c.name }}</h3>
+      <p class="muted">{{ c.season }}</p>
+      <p>{{ c.intro }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Five types of crop problem</h2>
+  <p class="section-sub">Knowing the type tells you how it spreads and how to respond.</p>
+  <div class="type-grid">
+    {% for name, text in types.items() %}
+    <article class="type-card kind-border-{{ name | replace(' ', '-') | lower }}">
+      <h3>{{ name }}</h3>
+      <p>{{ text }}</p>
+      <p class="muted">{{ type_counts[name] }} in the library</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section narrow">
+  <h2 class="section-title">Questions</h2>
+  <div class="faq">
+    {% for q, a in faq %}
+    <details><summary>{{ q }}</summary><p>{{ a }}</p></details>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="cta-band">
+  <h2>Seen something odd in the field?</h2>
+  <p>It takes about two minutes, and early action usually costs far less.</p>
+  <a class="btn btn-gold" href="{{ url_for('diagnose_page') }}">Check my crop</a>
+</section>
+{% endblock %}

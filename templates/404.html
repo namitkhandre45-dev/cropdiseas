@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<section class="section narrow center">
+  <h1>That page is not in this field.</h1>
+  <p class="lead-dark">The address may be wrong, or the disease id does not exist.</p>
+  <p><a class="btn btn-green" href="{{ url_for('home') }}">Back to home</a> <a class="btn btn-ghost" href="{{ url_for('library') }}">Browse the library</a></p>
+</section>
+{% endblock %}

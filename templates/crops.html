@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Crop guides{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="page-head-inner">
+    <p class="eyebrow">Crop guides</p>
+    <h1>What to watch, and when</h1>
+    <p class="lead">For each crop: the season, simple habits, and the problems to look for at every growth stage.</p>
+    <div class="btn-row">{% for g in guides %}<a class="btn btn-outline" href="#{{ g.crop.id }}">{{ g.crop.icon }} {{ g.crop.name }}</a>{% endfor %}</div>
+  </div>
+</section>
+
+{% for g in guides %}
+<section class="section crop-sec" id="{{ g.crop.id }}">
+  <div class="crop-head">
+    <span class="crop-icon big" aria-hidden="true">{{ g.crop.icon }}</span>
+    <div><h2>{{ g.crop.name }}</h2><p class="muted">{{ g.crop.season }}</p></div>
+  </div>
+  <p>{{ g.crop.intro }}</p>
+
+  <h3>Good habits</h3>
+  <ul class="checklist">{% for t in g.crop.tips %}<li>{{ t }}</li>{% endfor %}</ul>
+
+  <h3>Watch list by growth stage</h3>
+  <div class="stage-table">
+    {% for w in g.watch %}
+    <div class="stage-row">
+      <div class="stage-name"><strong>{{ w.stage.name }}</strong><span class="muted">{{ w.stage.hint }}</span></div>
+      <div class="stage-items">
+        {% for d in w['items'] %}<a class="pill-link kind-{{ d.kind | replace(' ', '-') | lower }}" href="{{ url_for('disease_detail', disease_id=d.id) }}">{{ d.name }}</a>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h3>All common problems ({{ g.problems | length }})</h3>
+  <div class="mini-grid wide">
+    {% for d in g.problems %}
+    <a class="mini-link" href="{{ url_for('disease_detail', disease_id=d.id) }}">
+      <img src="{{ image_for(d.id, d.visual) }}" alt="" loading="lazy" width="400" height="260">
+      <span>{{ d.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  <p><a class="btn btn-green" href="{{ url_for('diagnose_page') }}">Diagnose {{ g.crop.name | lower }}</a></p>
+</section>
+{% endfor %}
+{% endblock %}

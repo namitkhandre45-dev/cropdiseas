@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import disease_card %}
+{% block title %}Disease library{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="page-head-inner">
+    <p class="eyebrow">Disease library</p>
+    <h1>{{ diseases | length }} diseases and pests</h1>
+    <p class="lead">Search, filter by crop or type, and open any entry for identification, causes, management and prevention.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="filter-bar">
+    <div class="field"><label for="q">Search</label><input type="search" id="q" placeholder="For example: rust, wilt, caterpillar"></div>
+    <div class="field"><label for="cropFilter">Crop</label>
+      <select id="cropFilter"><option value="">All crops</option>{% for c in crops %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="sevFilter">Severity</label>
+      <select id="sevFilter"><option value="">Any</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
+  </div>
+  <div class="filter-chips" id="kindFilter" role="group" aria-label="Filter by type">
+    <button type="button" class="chip active" data-kind="">All types</button>
+    {% for t in types %}<button type="button" class="chip" data-kind="{{ t }}">{{ t }}</button>{% endfor %}
+  </div>
+  <p class="muted" id="resultCount" aria-live="polite"></p>
+  <div class="dgrid" id="dgrid">
+    {% for d in diseases %}{{ disease_card(d, image_for) }}{% endfor %}
+  </div>
+  <p class="empty" id="emptyMsg" hidden>No matches. Try clearing a filter.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/library.js') }}"></script>{% endblock %}
